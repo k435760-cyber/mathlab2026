@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MathLab 수학 작업대</title>
+<meta name="claude:search" content="웹에서 쓰는 수학 작업 도구. 함수 그래프 그리기, 수식 계산과 미분·적분, LaTeX 수식 편집과 저장, 테일러 근사·수치 적분·뉴턴 방법·통계 실험을 한 화면에서 할 수 있다. 흰 바탕에 파란색 포인트의 데스크톱 소프트웨어형 화면으로, 그래프 계산기와 수식 편집기를 합친 형태다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+  <header class="titlebar">
+    <div class="brand"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="3" fill="#1a56db"/><path d="M4 14c2.5-9 5-9 6 0s3.5 9 6-1" stroke="#fff" stroke-width="1.8" fill="none"/></svg>MathLab</div>
+    <nav class="tabs" role="tablist" aria-label="작업 공간">
+      <button role="tab" data-ws="graph" aria-selected="true">그래프</button>
+      <button role="tab" data-ws="calc">계산</button>
+      <button role="tab" data-ws="editor">수식 편집</button>
+      <button role="tab" data-ws="lab">실험실</button>
+    </nav>
+    <button class="tb-help" id="helpBtn" type="button">도움말</button>
+  </header>
+
+  <main class="workspaces">
+    <!-- ============ 그래프 ============ -->
+    <section class="ws" id="ws-graph" data-active>
+      <aside class="panel side">
+        <div class="panel-head"><span>식 목록</span>
+          <div class="ph-actions">
+            <button class="btn sm" id="gAdd" type="button" title="식 추가">+ 식</button>
+            <button class="btn sm ghost" id="gClear" type="button" title="모두 지우기">지우기</button>
+          </div>
+        </div>
+        <div class="expr-list" id="gList"></div>
+        <div class="panel-sub">
+          <div class="sub-title">분석 <span class="muted" id="gSelName"></span></div>
+          <div id="gAnalysis" class="analysis muted">식을 선택하면 영점·극값·교점이 표시됩니다.</div>
+        </div>
+        <details class="panel-sub">
+          <summary class="sub-title">입력 형식</summary>
+          <ul class="hint-list">
+            <li><code>sin(x)</code>, <code>y = x^2 - 2</code> 함수</li>
+            <li><code>f(x) = x^3</code> 함수 정의</li>
+            <li><code>a = 2</code> 슬라이더 매개변수</li>
+            <li><code>x^2 + y^2 = 9</code> 음함수</li>
+            <li><code>r = 1 + cos(theta)</code> 극좌표</li>
+            <li><code>(cos(t), sin(2t))</code> 매개변수 곡선</li>
+            <li><code>(1, 2)</code> 점</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="stage">
+        <div class="toolbar">
+          <button class="btn icon" id="gZoomIn" title="확대" type="button">+</button>
+          <button class="btn icon" id="gZoomOut" title="축소" type="button">−</button>
+          <button class="btn sm" id="gHome" type="button">기본 보기</button>
+          <button class="btn sm" id="gEqual" type="button">1:1 비율</button>
+          <span class="tb-sep"></span>
+          <label class="tb-field">x <input id="gXmin" type="number" step="any"> ~ <input id="gXmax" type="number" step="any"></label>
+          <label class="tb-field">y <input id="gYmin" type="number" step="any"> ~ <input id="gYmax" type="number" step="any"></label>
+          <span class="tb-sep"></span>
+          <button class="btn sm" id="gPng" type="button">PNG 저장</button>
+        </div>
+        <div class="canvas-wrap"><canvas id="gCanvas"></canvas><div class="tip" id="gTip" hidden></div></div>
+      </div>
+    </section>
+
+    <!-- ============ 계산 ============ -->
+    <section class="ws" id="ws-calc">
+      <div class="stage">
+        <div class="toolbar">
+          <div class="seg" role="group" aria-label="각도 단위">
+            <button type="button" data-ang="rad" aria-pressed="true">RAD</button>
+            <button type="button" data-ang="deg" aria-pressed="false">DEG</button>
+          </div>
+          <label class="tb-field">유효 자릿수 <select id="cPrec"><option>6</option><option>10</option><option selected>14</option></select></label>
+          <span class="tb-sep"></span>
+          <button class="btn sm ghost" id="cClear" type="button">기록 지우기</button>
+        </div>
+        <div class="console" id="cLog" aria-live="polite"></div>
+        <div class="keyrow" id="cKeys"></div>
+        <form class="cinput" id="cForm" autocomplete="off">
+          <span class="prompt">&gt;</span>
+          <input id="cIn" spellcheck="false" placeholder="식을 입력하고 Enter  예) derivative(&quot;x^3 sin(x)&quot;, &quot;x&quot;)" autocapitalize="off">
+          <button class="btn primary" type="submit">계산</button>
+        </form>
+        <div class="cpreview" id="cPrev"></div>
+      </div>
+      <aside class="panel side right">
+        <div class="panel-head"><span>변수</span><button class="btn sm ghost" id="cVarClear" type="button">초기화</button></div>
+        <div id="cVars" class="vars muted">정의된 변수가 없습니다.</div>
+        <div class="panel-head"><span>함수 참조</span></div>
+        <div id="cRef" class="ref"></div>
+      </aside>
+    </section>
+
+    <!-- ============ 수식 편집 ============ -->
+    <section class="ws" id="ws-editor">
+      <aside class="panel side palette-panel">
+        <div class="panel-head"><span>기호 팔레트</span></div>
+        <div class="pal-tabs" id="pTabs" role="tablist"></div>
+        <div class="pal-grid" id="pGrid"></div>
+      </aside>
+      <div class="stage editor-stage">
+        <div class="toolbar">
+          <button class="btn sm" id="eNew" type="button">새 수식</button>
+          <button class="btn sm primary" id="eSave" type="button" title="Ctrl+S">저장</button>
+          <button class="btn sm" id="eDup" type="button">복제</button>
+          <span class="tb-sep"></span>
+          <button class="btn sm" id="eCopyTex" type="button">LaTeX 복사</button>
+          <button class="btn sm" id="eCopyDisp" type="button">$$…$$ 복사</button>
+          <button class="btn sm" id="eCopyMml" type="button">MathML 복사</button>
+          <span class="tb-sep"></span>
+          <button class="btn sm" id="eToCalc" type="button">계산기로 보내기</button>
+          <button class="btn sm lib-toggle" id="eLibBtn" type="button">라이브러리</button>
+        </div>
+        <div class="editor-body">
+          <div class="field-block">
+            <div class="field-label"><label for="eTex">LaTeX 입력</label><span class="muted small">Tab: 다음 빈칸 · Ctrl+S: 저장</span></div>
+            <textarea id="eTex" class="tex-input" spellcheck="false" autocapitalize="off" rows="4"></textarea>
+          </div>
+          <div class="preview-box">
+            <div class="field-label"><span>실시간 미리보기</span><span id="eErr" class="err small"></span></div>
+            <div id="ePrev" class="preview"></div>
+          </div>
+          <div class="meta-grid">
+            <label class="fld"><span>제목</span><input id="eTitle" placeholder="예) 근의 공식"></label>
+            <label class="fld"><span>태그</span><input id="eTags" placeholder="쉼표로 구분  예) 대수, 고1"></label>
+            <label class="fld full"><span>설명</span><textarea id="eDesc" rows="2" placeholder="이 수식이 무엇을 나타내는지"></textarea></label>
+            <label class="fld full"><span>메모</span><textarea id="eMemo" rows="3" placeholder="풀이 과정, 출처, 주의할 점 등"></textarea></label>
+          </div>
+          <div class="muted small" id="eState">저장되지 않은 새 수식</div>
+        </div>
+      </div>
+      <aside class="panel side right library" id="eLib">
+        <div class="panel-head"><span>수식 라이브러리 <span class="muted" id="lCount"></span></span>
+          <button class="btn sm ghost lib-close" id="eLibClose" type="button">닫기</button>
+        </div>
+        <div class="lib-search"><input id="lSearch" type="search" placeholder="제목·설명·메모·태그 검색"></div>
+        <div class="lib-list" id="lList"></div>
+        <div class="lib-foot">
+          <button class="btn sm" id="lExport" type="button">내보내기</button>
+          <label class="btn sm" for="lImport">가져오기</label><input id="lImport" type="file" accept=".json,application/json" hidden>
+          <button class="btn sm ghost" id="lCopyJson" type="button">JSON 복사</button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ============ 실험실 ============ -->
+    <section class="ws" id="ws-lab">
+      <aside class="panel side">
+        <div class="panel-head"><span>실험</span></div>
+        <div class="exp-list" id="xList" role="tablist"></div>
+        <div class="panel-sub" id="xCtrl"></div>
+      </aside>
+      <div class="stage">
+        <div class="toolbar"><strong id="xTitle" class="tb-title"></strong><span class="tb-sep"></span><button class="btn sm" id="xFit" type="button">화면 맞춤</button></div>
+        <div class="canvas-wrap lab-canvas"><canvas id="xCanvas"></canvas><div class="tip" id="xTip" hidden></div></div>
+        <div class="lab-out" id="xOut"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="statusbar">
+    <span id="sMsg">준비</span>
+    <span id="sPos"></span>
+  </footer>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="modal-head"><strong id="mTitle"></strong><button class="btn sm ghost" id="mClose" type="button">닫기</button></div>
+    <div class="modal-body" id="mBody"></div>
+    <div class="modal-foot" id="mFoot"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mathjs@13.2.0/lib/browser/math.js"></script>
+<script src="js/core.js"></script>
+<script src="js/plot.js"></script>
+<script src="js/graph.js"></script>
+<script src="js/calc.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/lab.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
