@@ -41,7 +41,16 @@
     finally { if (deg) for (const k in DEG_FNS) delete scope[k]; }
   }
   const texOpt = { implicit: 'hide', parenthesis: 'auto' };
-  function inputTex(node) { try { return ML.nodeTex(node); } catch (e) { return ''; } }
+  // 따옴표 안의 식("x^2 sin(x)")도 수식으로 보여 준다
+  function inputTex(node) {
+    try {
+      const n = node.transform(c => {
+        if (c.isConstantNode && typeof c.value === 'string') { try { return new math.ParenthesisNode(math.parse(c.value)); } catch (e) { return new math.SymbolNode(c.value.replace(/[^A-Za-z0-9]/g, '') || 'x'); } }
+        return c;
+      });
+      return ML.nodeTex(n);
+    } catch (e) { return ''; }
+  }
   function resultView(res, node) {
     if (res && res.entries && Array.isArray(res.entries)) res = res.entries[res.entries.length - 1]; // ResultSet
     if (res === undefined) return { text: '완료', tex: null };

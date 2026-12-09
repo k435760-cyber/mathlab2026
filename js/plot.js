@@ -149,16 +149,16 @@ ML.Plot = class Plot {
       for (let y = Math.ceil(v.ymin / st.y) * st.y; y <= v.ymax; y += st.y) { const p = Math.round(this.sy(y)) + .5; c.moveTo(0, p); c.lineTo(W, p); }
       c.stroke();
     };
-    lines({ x: gx.minor, y: gy.minor }, '#f1f3f7');
-    lines({ x: gx.step, y: gy.step }, '#dfe4ec');
+    lines({ x: gx.minor, y: gy.minor }, '#efece4');
+    lines({ x: gx.step, y: gy.step }, '#dcd7cb');
     // 축
     const ax = Math.round(this.sy(0)) + .5, ay = Math.round(this.sx(0)) + .5;
-    c.strokeStyle = '#3d4654'; c.lineWidth = 1; c.beginPath();
+    c.strokeStyle = '#3a3d44'; c.lineWidth = 1; c.beginPath();
     if (ax > 0 && ax < H) { c.moveTo(0, ax); c.lineTo(W, ax); }
     if (ay > 0 && ay < W) { c.moveTo(ay, 0); c.lineTo(ay, H); }
     c.stroke();
     // 눈금 숫자 (축이 화면 밖이면 가장자리에 고정)
-    c.font = '11px "IBM Plex Mono", monospace'; c.fillStyle = '#5d6878';
+    c.font = '11px ui-monospace, Menlo, Consolas, monospace'; c.fillStyle = '#686c74';
     const ly = Math.min(H - 16, Math.max(4, ax + 4));
     c.textAlign = 'center'; c.textBaseline = 'top';
     for (let x = Math.ceil(v.xmin / gx.step) * gx.step; x <= v.xmax; x += gx.step) {
@@ -179,7 +179,7 @@ ML.Plot = class Plot {
   halo(t, x, y) { const c = this.ctx; c.save(); c.strokeStyle = '#fff'; c.lineWidth = 3; c.strokeText(t, x, y); c.restore(); c.fillText(t, x, y); }
 
   /* ---- 그리기 도우미 ---- */
-  stroke(o = {}) { const c = this.ctx; c.strokeStyle = o.color || '#1a56db'; c.lineWidth = o.width || 2; c.setLineDash(o.dash || []); c.lineJoin = 'round'; c.lineCap = 'round'; }
+  stroke(o = {}) { const c = this.ctx; c.strokeStyle = o.color || '#2c4f8f'; c.lineWidth = o.width || 2; c.setLineDash(o.dash || []); c.lineJoin = 'round'; c.lineCap = 'round'; }
   fn(f, o = {}) { // y = f(x)
     const c = this.ctx, H = this.H, x0 = o.from ?? this.view.xmin, x1 = o.to ?? this.view.xmax;
     const p0 = Math.max(0, this.sx(x0)), p1 = Math.min(this.W, this.sx(x1));
@@ -249,9 +249,9 @@ ML.Plot = class Plot {
   dot(x, y, o = {}) {
     const c = this.ctx, px = this.sx(x), py = this.sy(y); if (!isFinite(px) || !isFinite(py)) return;
     c.beginPath(); c.arc(px, py, o.r || 4, 0, Math.PI * 2);
-    c.fillStyle = o.hollow ? '#fff' : (o.color || '#1a56db'); c.fill();
-    c.lineWidth = 1.5; c.strokeStyle = o.color || '#1a56db'; c.setLineDash([]); c.stroke();
-    if (o.label) { c.font = '12px "IBM Plex Mono", monospace'; c.fillStyle = '#18202c'; c.textAlign = 'left'; c.textBaseline = 'bottom'; this.halo(o.label, px + 7, py - 5); }
+    c.fillStyle = o.hollow ? '#fff' : (o.color || '#2c4f8f'); c.fill();
+    c.lineWidth = 1.5; c.strokeStyle = o.color || '#2c4f8f'; c.setLineDash([]); c.stroke();
+    if (o.label) { c.font = '12px ui-monospace, Menlo, Consolas, monospace'; c.fillStyle = '#23262d'; c.textAlign = 'left'; c.textBaseline = 'bottom'; this.halo(o.label, px + 7, py - 5); }
   }
   /* 화면 안 y 범위 자동 맞춤 */
   fitY(fs, pad = 0.12) {

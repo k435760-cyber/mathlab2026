@@ -21,7 +21,7 @@ python3 -m http.server 8000   # http://localhost:8000
 
 ```
 index.html        화면 골격
-css/style.css     디자인 (흰색 + 단색 파랑, 데스크톱/모바일 레이아웃)
+css/style.css     디자인 (종이색 바탕 + 남색, 데스크톱/모바일 레이아웃)
 js/core.js        공통 유틸, 저장소, 수치 적분·근 찾기, math.js 확장
 js/plot.js        좌표 평면 캔버스 (격자, 이동·확대, 곡선/음함수 그리기)
 js/graph.js       그래프 작업 공간
