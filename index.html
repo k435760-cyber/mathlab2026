@@ -3,17 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MathLab 수학 작업대</title>
-<meta name="claude:search" content="웹에서 쓰는 수학 작업 도구. 함수 그래프 그리기, 수식 계산과 미분·적분, LaTeX 수식 편집과 저장, 테일러 근사·수치 적분·뉴턴 방법·통계 실험을 한 화면에서 할 수 있다. 흰 바탕에 파란색 포인트의 데스크톱 소프트웨어형 화면으로, 그래프 계산기와 수식 편집기를 합친 형태다.">
+<title>MathLab</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <div class="app">
   <header class="titlebar">
-    <div class="brand"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="3" fill="#1a56db"/><path d="M4 14c2.5-9 5-9 6 0s3.5 9 6-1" stroke="#fff" stroke-width="1.8" fill="none"/></svg>MathLab</div>
+    <div class="brand">MathLab<span class="brand-yr">2026</span></div>
     <nav class="tabs" role="tablist" aria-label="작업 공간">
       <button role="tab" data-ws="graph" aria-selected="true">그래프</button>
       <button role="tab" data-ws="geo">도형</button>
@@ -37,7 +34,7 @@
         <div class="expr-list" id="gList"></div>
         <div class="panel-sub">
           <div class="sub-title">분석 <span class="muted" id="gSelName"></span></div>
-          <div id="gAnalysis" class="analysis muted">식을 선택하면 영점·극값·교점이 표시됩니다.</div>
+          <div id="gAnalysis" class="analysis muted">곡선을 누르면 영점, 극값, 교점이 나옵니다.</div>
         </div>
         <details class="panel-sub">
           <summary class="sub-title">입력 형식</summary>
@@ -80,13 +77,13 @@
         <div class="geo-tools" id="oTools" role="group" aria-label="그리기 도구"></div>
         <div class="geo-hint"><span id="oHint" class="muted small"></span><button class="btn sm primary" id="oDone" type="button" hidden>완성</button></div>
         <form class="geo-add" id="oAddForm" autocomplete="off">
-          <input id="oAddIn" placeholder="좌표로 점 넣기  예) (2, 3)" spellcheck="false" autocapitalize="off" aria-label="좌표로 점 넣기">
+          <input id="oAddIn" placeholder="(2, 3)" spellcheck="false" autocapitalize="off" aria-label="좌표로 점 넣기">
           <button class="btn sm" type="submit">넣기</button>
         </form>
         <div class="geo-add">
           <label class="muted small" for="oRegN">정다각형</label>
           <input id="oRegN" type="number" min="3" max="20" value="6" inputmode="numeric">
-          <button class="btn sm" id="oRegBtn" type="button">각형 넣기</button>
+          <button class="btn sm" id="oRegBtn" type="button">넣기</button>
         </div>
         <div class="panel-sub">
           <div class="sub-title">측정</div>
@@ -127,7 +124,7 @@
         <div class="keyrow" id="cKeys"></div>
         <form class="cinput" id="cForm" autocomplete="off">
           <span class="prompt">&gt;</span>
-          <input id="cIn" spellcheck="false" placeholder="식을 입력하고 Enter  예) derivative(&quot;x^3 sin(x)&quot;, &quot;x&quot;)" autocapitalize="off">
+          <input id="cIn" spellcheck="false" placeholder="식 입력 후 Enter" autocapitalize="off">
           <button class="btn primary" type="submit">계산</button>
         </form>
         <div class="cpreview" id="cPrev"></div>
@@ -166,14 +163,14 @@
             <textarea id="eTex" class="tex-input" spellcheck="false" autocapitalize="off" rows="4"></textarea>
           </div>
           <div class="preview-box">
-            <div class="field-label"><span>실시간 미리보기</span><span id="eErr" class="err small"></span></div>
+            <div class="field-label"><span>미리보기</span><span id="eErr" class="err small"></span></div>
             <div id="ePrev" class="preview"></div>
           </div>
           <div class="meta-grid">
-            <label class="fld"><span>제목</span><input id="eTitle" placeholder="예) 근의 공식"></label>
-            <label class="fld"><span>태그</span><input id="eTags" placeholder="쉼표로 구분  예) 대수, 고1"></label>
-            <label class="fld full"><span>설명</span><textarea id="eDesc" rows="2" placeholder="이 수식이 무엇을 나타내는지"></textarea></label>
-            <label class="fld full"><span>메모</span><textarea id="eMemo" rows="3" placeholder="풀이 과정, 출처, 주의할 점 등"></textarea></label>
+            <label class="fld"><span>제목</span><input id="eTitle" placeholder="제목 없음"></label>
+            <label class="fld"><span>태그</span><input id="eTags" placeholder="대수, 고1"></label>
+            <label class="fld full"><span>설명</span><textarea id="eDesc" rows="2" placeholder=""></textarea></label>
+            <label class="fld full"><span>메모</span><textarea id="eMemo" rows="3" placeholder=""></textarea></label>
           </div>
           <div class="muted small" id="eState">저장되지 않은 새 수식</div>
         </div>
@@ -182,7 +179,7 @@
         <div class="panel-head"><span>수식 라이브러리 <span class="muted" id="lCount"></span></span>
           <button class="btn sm ghost lib-close" id="eLibClose" type="button">닫기</button>
         </div>
-        <div class="lib-search"><input id="lSearch" type="search" placeholder="제목·설명·메모·태그 검색"></div>
+        <div class="lib-search"><input id="lSearch" type="search" placeholder="검색"></div>
         <div class="lib-list" id="lList"></div>
         <div class="lib-foot">
           <button class="btn sm" id="lExport" type="button">내보내기</button>

@@ -92,7 +92,7 @@ ML.fmt = (v, p = 6) => {
 /* 숫자 문자열 → TeX (1.2e+21 → 1.2\times10^{21}) */
 ML.numTex = (s) => String(s).replace(/(-?\d+(?:\.\d+)?)e([+-]?\d+)/gi, (_, m, e) => `${m}\\times10^{${parseInt(e, 10)}}`);
 
-ML.colors = ['#1a56db', '#d32f2f', '#1b8a4b', '#e07800', '#7b3fc4', '#0b8793', '#222831', '#c2185b'];
+ML.colors = ['#2c4f8f', '#c0392b', '#2e7d4a', '#d9822b', '#6f4aa8', '#16808a', '#3a3d44', '#b03a72'];
 
 /* 식(문자열·함수) → JS 함수 */
 ML.scope = {};
@@ -115,6 +115,7 @@ ML.toNum = toNum;
 
 /* 적응형 심프슨 적분 */
 ML.integrate = (f, a, b, tol = 1e-10) => {
+  if (Number.isNaN(a) || Number.isNaN(b)) throw new Error('적분 구간이 필요합니다. 예: integrate("x^2", 0, 1)');
   if (a === b) return 0;
   if (a > b) return -ML.integrate(f, b, a, tol);
   if (!isFinite(a) || !isFinite(b)) {
@@ -186,7 +187,11 @@ ML.solve = (f, x0, x1) => {
 
 /* math.js 확장: 계산기에서 바로 쓰는 수치 함수 */
 math.import({
-  integrate(f, a, b, v) { return ML.integrate(ML.toFn(f, v || 'x'), toNum(a), toNum(b)); },
+  integrate(f, a, b, v) {
+    // integrate("x^2", "x") 처럼 구간 없이 부르면 부정적분으로 오해하기 쉬우므로 분명히 알려 준다
+    if (typeof a === 'string' || a === undefined || b === undefined) throw new Error('부정적분은 지원하지 않습니다. 구간을 넣어 정적분으로 계산하세요: integrate("x^2", 0, 1)');
+    return ML.integrate(ML.toFn(f, v || 'x'), toNum(a), toNum(b));
+  },
   nsolve(f, x0, x1, v) {
     if (typeof x1 === 'string') { v = x1; x1 = undefined; }
     return ML.solve(ML.toFn(f, v || 'x'), toNum(x0 ?? 0), x1 === undefined ? undefined : toNum(x1));

@@ -144,7 +144,7 @@
         else if (it.kind === 'point') { const [x, y] = f(); p.dot(x, y, { color: it.color, r: 5, label: `(${ML.fmt(x, 4)}, ${ML.fmt(y, 4)})` }); }
       } catch (e) { console.warn(e); }
     }
-    marks.forEach(m => p.dot(m.x, m.y, { color: '#5d6878', r: 3.5, hollow: true }));
+    marks.forEach(m => p.dot(m.x, m.y, { color: '#686c74', r: 3.5, hollow: true }));
     if (trace) p.dot(trace.x, trace.y, { color: trace.color, r: 5, hollow: true });
   }
 

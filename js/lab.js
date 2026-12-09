@@ -10,7 +10,7 @@
   const kv = rows => `<div class="kv">${rows.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>`;
   const legend = l => `<div class="legend">${l.map(([c, t, dash]) => `<span><i style="background:${c}${dash ? ';background:repeating-linear-gradient(90deg,' + c + ' 0 4px,transparent 4px 7px)' : ''}"></i>${esc(t)}</span>`).join('')}</div>`;
   const texLine = t => `<div class="tex-line">${ML.texStr(t, true)}</div>`;
-  const B = '#1a56db', R = '#d32f2f', G = '#1b8a4b', GR = '#5d6878';
+  const B = '#2c4f8f', R = '#c0392b', G = '#2e7d4a', GR = '#686c74';
   function coefTex(c) { // 유리수면 분수로
     if (Math.abs(c) < 1e-14) return '0';
     try { const fr = math.fraction(c); if (fr.d <= 100000 && Math.abs(fr.valueOf() - c) < 1e-12) return fr.d === 1 ? `${fr.s * fr.n}` : `${fr.s < 0 ? '-' : ''}\\frac{${fr.n}}{${fr.d}}`; } catch (e) { }
@@ -62,13 +62,13 @@
         plot.layers = p => {
           for (let i = 0; i < n; i++) {
             const x0 = a + i * h, x1 = x0 + h;
-            if (v.m === 'trap') p.line([[x0, 0], [x0, f(x0)], [x1, f(x1)], [x1, 0]], { color: B, width: 1, fill: 'rgba(26,86,219,.14)', close: true });
+            if (v.m === 'trap') p.line([[x0, 0], [x0, f(x0)], [x1, f(x1)], [x1, 0]], { color: B, width: 1, fill: 'rgba(44,79,143,.14)', close: true });
             else if (v.m === 'simp') {
               if (i % 2) continue;
               const x2 = x0 + 2 * h, y0 = f(x0), y1 = f(x1), y2 = f(x2), pts = [[x0, 0]];
               for (let k = 0; k <= 20; k++) { const x = x0 + 2 * h * k / 20, L = ((x - x1) * (x - x2)) / ((x0 - x1) * (x0 - x2)) * y0 + ((x - x0) * (x - x2)) / ((x1 - x0) * (x1 - x2)) * y1 + ((x - x0) * (x - x1)) / ((x2 - x0) * (x2 - x1)) * y2; pts.push([x, L]); }
-              pts.push([x2, 0]); p.line(pts, { color: B, width: 1, fill: 'rgba(26,86,219,.14)', close: true });
-            } else { const y = v.m === 'left' ? f(x0) : v.m === 'right' ? f(x1) : f(x0 + h / 2); p.line([[x0, 0], [x0, y], [x1, y], [x1, 0]], { color: B, width: 1, fill: 'rgba(26,86,219,.14)', close: true }); }
+              pts.push([x2, 0]); p.line(pts, { color: B, width: 1, fill: 'rgba(44,79,143,.14)', close: true });
+            } else { const y = v.m === 'left' ? f(x0) : v.m === 'right' ? f(x1) : f(x0 + h / 2); p.line([[x0, 0], [x0, y], [x1, y], [x1, 0]], { color: B, width: 1, fill: 'rgba(44,79,143,.14)', close: true }); }
           }
           p.fn(f, { color: R, width: 2.5 });
         };
@@ -144,7 +144,7 @@
         d.forEach(x => cnt[Math.min(bins - 1, Math.floor((x - mn) / w))]++);
         const pdf = x => n * w / (sd * Math.sqrt(2 * Math.PI)) * Math.exp(-((x - mean) ** 2) / (2 * sd * sd));
         plot.layers = p => {
-          cnt.forEach((c, i) => p.line([[mn + i * w, 0], [mn + i * w, c], [mn + (i + 1) * w, c], [mn + (i + 1) * w, 0]], { color: B, width: 1, fill: 'rgba(26,86,219,.18)', close: true }));
+          cnt.forEach((c, i) => p.line([[mn + i * w, 0], [mn + i * w, c], [mn + (i + 1) * w, c], [mn + (i + 1) * w, 0]], { color: B, width: 1, fill: 'rgba(44,79,143,.18)', close: true }));
           if (sd > 0) p.fn(pdf, { color: R, width: 2, dash: [6, 4] });
           p.line([[mean, 0], [mean, Math.max(...cnt) * 1.05]], { color: G, width: 2 });
         };

@@ -2,7 +2,7 @@
 'use strict';
 (() => {
   const { $, esc, store } = ML;
-  const B = '#1a56db', SEL = '#d32f2f', FILL = 'rgba(26,86,219,.10)', FILL_SEL = 'rgba(211,47,47,.10)', GR = '#5d6878';
+  const B = '#2c4f8f', SEL = '#c0392b', FILL = 'rgba(44,79,143,.10)', FILL_SEL = 'rgba(192,57,43,.10)', GR = '#686c74';
   const TOOLS = [
     ['move', '선택·이동', '점을 끌어 옮기고, 도형을 눌러 측정값을 봅니다'],
     ['point', '점', '빈 곳을 누르면 점이 생깁니다'],
@@ -161,7 +161,7 @@
     const taken = pts().map(q => { const x = p.sx(q.x), y = p.sy(q.y); return [x - 7, y - 7, x + 7 + q.name.length * 8, y + 7 - 22 + 22]; })
       .concat(pts().map(q => { const x = p.sx(q.x), y = p.sy(q.y); return [x + 5, y - 22, x + 9 + q.name.length * 8, y - 4]; }));
     const put = (text, x, y, color) => {
-      c.font = '11px "IBM Plex Mono", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = '11px ui-monospace, Menlo, Consolas, monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
       const w = c.measureText(text).width / 2 + 2, box = [x - w, y - 8, x + w, y + 8];
       if (taken.some(t => box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1])) return false;
       taken.push(box); c.fillStyle = color; p.halo(text, x, y); return true;
@@ -175,7 +175,7 @@
       for (const o of shapes) {
         if (o.t === 'seg') lenLabel(P(o.a), P(o.b));
         if (o.t === 'poly') { const ps = polyPts(o), ccw = signedArea(ps) > 0; ps.forEach((q, i) => lenLabel(q, ps[(i + 1) % ps.length], ccw)); }
-        if (o.t === 'circle') { const ce = P(o.c), q = P(o.p); p.line([[ce.x, ce.y], [q.x, q.y]], { color: GR, width: 1, dash: [4, 3] }); c.font = '12px "IBM Plex Mono", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; lenLabel(ce, q); }
+        if (o.t === 'circle') { const ce = P(o.c), q = P(o.p); p.line([[ce.x, ce.y], [q.x, q.y]], { color: GR, width: 1, dash: [4, 3] }); c.font = '12px ui-monospace, Menlo, Consolas, monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; lenLabel(ce, q); }
       }
     }
     if (opts.ang) {
@@ -186,14 +186,14 @@
           const near = Math.min(side(i, (i + 1) % n), side(i, (i - 1 + n) % n));
           if (near < 34) continue; // 변이 너무 짧으면 각 표시가 뭉친다
           const x = p.sx(a.v.x), y = p.sy(a.v.y), r = Math.min(18, near * 0.3);
-          c.strokeStyle = o.id === sel ? SEL : '#1b8a4b'; c.lineWidth = 1.2; c.setLineDash([]); c.beginPath();
+          c.strokeStyle = o.id === sel ? SEL : '#2e7d4a'; c.lineWidth = 1.2; c.setLineDash([]); c.beginPath();
           if (Math.abs(a.deg - 90) < 1e-7) { // 직각 표시
             const u = [Math.cos(a.a0), Math.sin(a.a0)], w = [Math.cos(a.a0 + a.sweep), Math.sin(a.a0 + a.sweep)], k = 11;
             c.moveTo(x + u[0] * k, y - u[1] * k); c.lineTo(x + (u[0] + w[0]) * k, y - (u[1] + w[1]) * k); c.lineTo(x + w[0] * k, y - w[1] * k);
           } else c.arc(x, y, r, -a.a0, -(a.a0 + a.sweep), true);
           c.stroke();
           const mid = a.a0 + a.sweep / 2;
-          put(f(a.deg, 4) + '°', x + Math.cos(mid) * (r + 16), y - Math.sin(mid) * (r + 16), '#1b8a4b');
+          put(f(a.deg, 4) + '°', x + Math.cos(mid) * (r + 16), y - Math.sin(mid) * (r + 16), '#2e7d4a');
         }
       }
     }
@@ -201,7 +201,7 @@
     if (tool === 'poly' && pend.length > 1) p.line(pend.map(P).filter(Boolean).map(q => [q.x, q.y]), { color: SEL, width: 1.5, dash: [5, 4] });
     for (const q of pts()) {
       const on = q.id === sel || pend.includes(q.id) || q.id === hoverPt;
-      p.dot(q.x, q.y, { color: on ? SEL : '#18202c', r: on ? 5.5 : 4.5, label: q.name });
+      p.dot(q.x, q.y, { color: on ? SEL : '#23262d', r: on ? 5.5 : 4.5, label: q.name });
     }
   };
 
@@ -368,7 +368,7 @@
     e.preventDefault();
     const m = splitXY($('#oAddIn').value);
     let x, y; try { x = m && ML.toNum(math.evaluate(m[1])); y = m && ML.toNum(math.evaluate(m[2])); } catch (_) { x = NaN; }
-    if (!m || !isFinite(x) || !isFinite(y)) return ML.toast('예) (2, 3) 처럼 입력하세요');
+    if (!m || !isFinite(x) || !isFinite(y)) return ML.toast('좌표는 (2, 3) 꼴로 입력하세요');
     snapshot();
     const q = pts().find(p => Math.abs(p.x - x) < 1e-12 && Math.abs(p.y - y) < 1e-12) || { id: 'g' + (++S.seq), t: 'pt', x, y, name: nextName() };
     if (!byId(q.id)) S.objs.push(q);
