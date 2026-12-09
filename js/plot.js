@@ -58,11 +58,15 @@ ML.Plot = class Plot {
 
   bind() {
     const cv = this.cv, pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-    let start = null, moved = 0, pinch = null;
+    let start = null, moved = 0, pinch = null, grab = null;
     cv.addEventListener('pointerdown', e => {
       cv.setPointerCapture(e.pointerId);
       this.ptrs.set(e.pointerId, pos(e));
-      if (this.ptrs.size === 1) { start = pos(e); moved = 0; }
+      if (this.ptrs.size === 1) {
+        start = pos(e); moved = 0;
+        // onGrab 이 끌기 처리기를 돌려주면 화면 이동 대신 그 물체를 끈다 (도형의 점 등)
+        grab = this.opt.onGrab ? this.opt.onGrab(this.ix(start[0]), this.iy(start[1]), start[0], start[1]) || null : null;
+      } else if (grab) { const g = grab; grab = null; g.end && g.end(true); } // 두 손가락: 끌기를 끝내고 확대로
       if (this.ptrs.size === 2) {
         const [a, b] = [...this.ptrs.values()];
         pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] };
@@ -80,7 +84,11 @@ ML.Plot = class Plot {
           pinch = { d, c }; moved = 99;
         } else if (this.ptrs.size === 1) {
           moved += Math.abs(p[0] - prev[0]) + Math.abs(p[1] - prev[1]);
-          if (moved > 3) { cv.classList.add('dragging'); this.pan(p[0] - prev[0], p[1] - prev[1]); }
+          if (moved > 3) {
+            cv.classList.add('dragging');
+            if (grab) grab.move(this.ix(p[0]), this.iy(p[1]));
+            else this.pan(p[0] - prev[0], p[1] - prev[1]);
+          }
         }
       }
       this.opt.onHover && this.opt.onHover(this.ix(p[0]), this.iy(p[1]), p[0], p[1], e.pointerType);
@@ -91,6 +99,7 @@ ML.Plot = class Plot {
       if (this.ptrs.size < 2) pinch = null;
       if (this.ptrs.size === 0) {
         cv.classList.remove('dragging');
+        if (grab) { const g = grab; grab = null; g.end && g.end(moved > 3); }
         if (moved <= 3 && start && this.opt.onClick) this.opt.onClick(this.ix(start[0]), this.iy(start[1]), start[0], start[1]);
         start = null;
       }
