@@ -49,10 +49,14 @@
   function snapStep() { const s = ML.Plot.step(plot.view.xmax - plot.view.xmin, plot.W, 90).minor; return Math.max(s, 1e-6); }
   const snap = v => { if (!opts.snap) return +v.toFixed(10); const s = snapStep(); return +(Math.round(v / s) * s).toFixed(10); };
   function addPoint(x, y) {
-    const p = { id: 'g' + (++S.seq), t: 'pt', x: snap(x), y: snap(y), name: nextName() };
+    const sx = snap(x), sy = snap(y);
+    const same = pts().find(q => Math.abs(q.x - sx) < 1e-9 && Math.abs(q.y - sy) < 1e-9);
+    if (same) return same; // 격자에 맞추다 같은 자리가 되면 겹친 점을 새로 만들지 않고 있던 점을 쓴다
+    const p = { id: 'g' + (++S.seq), t: 'pt', x: sx, y: sy, name: nextName() };
     S.objs.push(p); return p;
   }
-  function hitPoint(px, py, r = 12) {
+  const TOUCH = matchMedia('(pointer: coarse)').matches;
+  function hitPoint(px, py, r = TOUCH ? 20 : 12) {
     let best = null;
     for (const p of pts()) { const d = Math.hypot(plot.sx(p.x) - px, plot.sy(p.y) - py); if (d < r && (!best || d < best.d)) best = { p, d }; }
     return best && best.p;
@@ -153,12 +157,19 @@
         p.line([[a.x - dx / d * L, a.y - dy / d * L], [a.x + dx / d * L, a.y + dy / d * L]], { color: o.id === sel ? SEL : B, width: 2 });
       } else p.line([[a.x, a.y], [b.x, b.y]], { color: o.id === sel ? SEL : B, width: 2.2 });
     }
-    // 길이·각도 표시
-    c.font = '12px "IBM Plex Mono", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    // 길이·각도 표시: 화면에서 너무 작으면 빼고, 다른 글자·점 이름과 겹치는 글자는 그리지 않는다
+    const taken = pts().map(q => { const x = p.sx(q.x), y = p.sy(q.y); return [x - 7, y - 7, x + 7 + q.name.length * 8, y + 7 - 22 + 22]; })
+      .concat(pts().map(q => { const x = p.sx(q.x), y = p.sy(q.y); return [x + 5, y - 22, x + 9 + q.name.length * 8, y - 4]; }));
+    const put = (text, x, y, color) => {
+      c.font = '11px "IBM Plex Mono", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      const w = c.measureText(text).width / 2 + 2, box = [x - w, y - 8, x + w, y + 8];
+      if (taken.some(t => box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1])) return false;
+      taken.push(box); c.fillStyle = color; p.halo(text, x, y); return true;
+    };
     const lenLabel = (a, b, flip) => {
       const mx = (p.sx(a.x) + p.sx(b.x)) / 2, my = (p.sy(a.y) + p.sy(b.y)) / 2, dx = p.sx(b.x) - p.sx(a.x), dy = p.sy(b.y) - p.sy(a.y), d = Math.hypot(dx, dy) || 1;
-      if (d < 28) return;
-      const s = flip ? -1 : 1; c.fillStyle = GR; p.halo(f(dist(a, b), 4), mx + dy / d * 13 * s, my - dx / d * 13 * s);
+      if (d < 46) return;
+      const s = flip ? -1 : 1; put(f(dist(a, b), 4), mx + dy / d * 12 * s, my - dx / d * 12 * s, GR);
     };
     if (opts.len) {
       for (const o of shapes) {
@@ -170,16 +181,19 @@
     if (opts.ang) {
       for (const o of shapes.filter(o => o.t === 'poly')) {
         const ps = polyPts(o); if (ps.length < 3 || selfCross(ps)) continue;
-        for (const a of angles(ps)) {
-          const x = p.sx(a.v.x), y = p.sy(a.v.y), r = 18;
+        const n = ps.length, side = (i, j) => Math.hypot(p.sx(ps[i].x) - p.sx(ps[j].x), p.sy(ps[i].y) - p.sy(ps[j].y));
+        for (const [i, a] of angles(ps).entries()) {
+          const near = Math.min(side(i, (i + 1) % n), side(i, (i - 1 + n) % n));
+          if (near < 34) continue; // 변이 너무 짧으면 각 표시가 뭉친다
+          const x = p.sx(a.v.x), y = p.sy(a.v.y), r = Math.min(18, near * 0.3);
           c.strokeStyle = o.id === sel ? SEL : '#1b8a4b'; c.lineWidth = 1.2; c.setLineDash([]); c.beginPath();
           if (Math.abs(a.deg - 90) < 1e-7) { // 직각 표시
             const u = [Math.cos(a.a0), Math.sin(a.a0)], w = [Math.cos(a.a0 + a.sweep), Math.sin(a.a0 + a.sweep)], k = 11;
             c.moveTo(x + u[0] * k, y - u[1] * k); c.lineTo(x + (u[0] + w[0]) * k, y - (u[1] + w[1]) * k); c.lineTo(x + w[0] * k, y - w[1] * k);
           } else c.arc(x, y, r, -a.a0, -(a.a0 + a.sweep), true);
           c.stroke();
-          const mid = a.a0 + a.sweep / 2; c.fillStyle = '#1b8a4b';
-          p.halo(f(a.deg, 4) + '°', x + Math.cos(mid) * (r + 17), y - Math.sin(mid) * (r + 17));
+          const mid = a.a0 + a.sweep / 2;
+          put(f(a.deg, 4) + '°', x + Math.cos(mid) * (r + 16), y - Math.sin(mid) * (r + 16), '#1b8a4b');
         }
       }
     }
@@ -217,6 +231,7 @@
     if (pend.length < 3) return ML.toast('꼭짓점이 3개 이상 필요합니다');
     const o = { id: 'g' + (++S.seq), t: 'poly', ps: pend.slice() }; S.objs.push(o); pend = []; sel = o.id;
     done(label(o) + ' 만들었습니다');
+    if (selfCross(polyPts(o))) ML.toast('변이 서로 엇갈린 다각형이에요. 되돌리기로 다시 그릴 수 있어요');
   }
   function done(msg) { save(); refresh(); if (msg) ML.status(msg); }
 
