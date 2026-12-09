@@ -296,3 +296,39 @@ details>summary.sub-title{cursor:pointer;margin:0}
   .ctl input[type=text],.ctl input[type=number],.ctl select,.ctl textarea{font-size:16px;padding:8px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== 도형 ===== */
+.geo-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:10px 10px 4px}
+.geo-tools button{border:1px solid var(--line);background:#fff;border-radius:4px;height:32px;cursor:pointer;font-weight:500;font-size:12px}
+.geo-tools button:hover{background:var(--soft)}
+.geo-tools button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.geo-hint{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 10px 8px;min-height:30px}
+.geo-add{display:flex;align-items:center;gap:6px;padding:0 10px 8px}
+.geo-add input{flex:1;min-width:0;height:30px;border:1px solid var(--line);border-radius:4px;padding:0 8px;font:13px var(--mono)}
+.geo-add input[type=number]{flex:none;width:56px}
+.geo-add input:focus{border-color:var(--blue);outline:0}
+.geo-info .kv{grid-template-columns:minmax(0,1fr)}
+.geo-kv b{text-align:right;overflow-wrap:anywhere}
+.geo-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.geo-xy{display:flex;gap:4px}
+.geo-xy input{width:72px;height:28px;border:1px solid var(--line);border-radius:4px;padding:0 6px;font:12px var(--mono)}
+.geo-acts{display:flex;gap:6px;margin-top:6px}
+.geo-list{display:flex;flex-direction:column}
+.geo-row{display:grid;grid-template-columns:minmax(0,1fr) auto 28px;align-items:center;gap:4px;border-bottom:1px solid var(--line2);padding-left:4px}
+.geo-row.sel{background:var(--blue-l)}
+.geo-name{border:0;background:none;text-align:left;padding:7px 6px;cursor:pointer;font:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.geo-val{font:12px var(--mono);color:var(--muted)}
+.geo-row .del{border:0;background:none;color:var(--muted);cursor:pointer;height:28px;font-size:15px;border-radius:3px}
+.geo-row .del:hover{color:var(--err);background:#fdecec}
+.geo-empty{padding:10px;margin:0}
+.tb-check{display:inline-flex;align-items:center;gap:4px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tb-check input{accent-color:var(--blue)}
+@media (max-width:760px){
+  #ws-geo .stage{order:1;flex:none;height:52vh;min-height:280px;border-bottom:1px solid var(--line)}
+  #ws-geo .side{order:2}
+  .geo-tools button{height:40px;font-size:13px}
+  .geo-add input,.geo-xy input{font-size:16px;height:38px}
+  .geo-name{padding:10px 6px}
+  .geo-row .del{height:40px;width:36px}
+  .tabs button{font-size:12px;padding:0 2px}
+}
