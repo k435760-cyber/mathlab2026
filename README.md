@@ -36,7 +36,9 @@ js/lab.js         실험실
 js/app.js         탭 전환, 도움말, 단축키
 ```
 
-외부 라이브러리: [KaTeX](https://katex.org) 0.16.11, [math.js](https://mathjs.org) 13.2.0 (jsDelivr CDN).
+외부 라이브러리: [KaTeX](https://katex.org) 0.16.11, [math.js](https://mathjs.org) 13.2.0 (jsDelivr CDN, SRI 해시로 파일이 바뀌지 않았는지 확인).
+
+보안: 콘텐츠 보안 정책(CSP)으로 이 사이트와 jsDelivr 밖의 스크립트를 막고, 가져온 JSON은 글자 수·개수를 제한해 글자로만 보여 줍니다.
 데이터(식 목록, 계산 기록, 수식 라이브러리)는 브라우저 localStorage에 저장됩니다.
 
 ## 단축키
