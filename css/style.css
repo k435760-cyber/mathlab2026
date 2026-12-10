@@ -327,13 +327,53 @@ details>summary.sub-title{cursor:pointer;margin:0}
 }
 
 /* ===== 그래프·도형: 그리는 캔버스를 따로 떨어진 구역으로 ===== */
-#ws-graph .stage,#ws-geo .stage{background:var(--soft);padding:10px;gap:10px}
-#ws-graph .toolbar,#ws-geo .toolbar{border:0;border-radius:8px;box-shadow:0 0 0 1px var(--line);padding:6px 8px}
-#ws-graph .canvas-wrap,#ws-geo .canvas-wrap{border-radius:8px;background:var(--card);box-shadow:0 0 0 1px var(--line),0 2px 8px rgba(35,38,45,.06)}
-#ws-graph .side,#ws-geo .side{border-right:1px solid var(--line)}
+#ws-graph .stage,#ws-geo .stage,#ws-stats .stage{background:var(--soft);padding:10px;gap:10px}
+#ws-graph .toolbar,#ws-geo .toolbar,#ws-stats .toolbar{border:0;border-radius:8px;box-shadow:0 0 0 1px var(--line);padding:6px 8px}
+#ws-graph .canvas-wrap,#ws-geo .canvas-wrap,#ws-stats .canvas-wrap{border-radius:8px;background:var(--card);box-shadow:0 0 0 1px var(--line),0 2px 8px rgba(35,38,45,.06)}
+#ws-graph .side,#ws-geo .side,#ws-stats .side{border-right:1px solid var(--line)}
 @media (max-width:760px){
   /* 캔버스 구역은 위에 고정, 아래 목록·도구 구역만 따로 스크롤 */
   #ws-graph[data-active],#ws-geo[data-active]{overflow:hidden}
-  #ws-graph .stage,#ws-geo .stage{height:50vh;min-height:260px;padding:8px;gap:8px;border-bottom:1px solid var(--line)}
+  #ws-graph .stage,#ws-geo .stage,#ws-stats .stage{height:50vh;min-height:260px;padding:8px;gap:8px;border-bottom:1px solid var(--line)}
   #ws-graph .side,#ws-geo .side{flex:1;min-height:0;overflow:auto;border-right:0}
+}
+
+/* ===== 통계 ===== */
+.st-body{display:flex;flex-direction:column;gap:10px;padding:10px}
+.st-mode{align-self:flex-start}
+.st-data{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:4px;padding:6px 8px;font:13px/1.5 var(--mono);background:var(--card);resize:vertical;color:var(--ink)}
+.st-data:focus,.st-body input:focus,.st-frow input:focus{border-color:var(--blue);outline:0}
+.st-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.st-grid .fld span{font-size:12px;color:var(--muted);font-weight:600}
+.st-grid input{min-width:0;height:30px;border:1px solid var(--line);border-radius:4px;padding:0 8px;font:13px var(--mono);background:var(--card);color:var(--ink)}
+.st-auto{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.st-frows{display:flex;flex-direction:column;border:1px solid var(--line2);border-radius:4px;background:var(--card);margin-bottom:6px}
+.st-frow{display:grid;grid-template-columns:minmax(0,1fr) 72px;align-items:center;gap:6px;padding:3px 6px;border-bottom:1px solid var(--line2)}
+.st-frow:last-child{border-bottom:0}
+.st-cls{font:12px var(--mono);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-frow input{height:28px;border:1px solid var(--line);border-radius:4px;padding:0 6px;font:13px var(--mono);text-align:right;min-width:0;background:var(--bg)}
+.st-sum tr{cursor:default} .st-sum tr:hover td{background:none}
+.st-sum td:last-child{white-space:normal;overflow-wrap:anywhere}
+.st-note{margin:8px 0 0}
+#ws-stats .canvas-wrap{min-height:220px}
+.st-card{flex:none;max-height:38%;display:flex;flex-direction:column;background:var(--card);border-radius:8px;box-shadow:0 0 0 1px var(--line);overflow:hidden}
+.st-card-head{padding:7px 12px;font-weight:600;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line2);background:var(--card)}
+.st-table-wrap{overflow:auto}
+.st-table{width:100%;border-collapse:collapse;font:12.5px var(--mono);color:var(--ink)}
+.st-table th{position:sticky;top:0;background:var(--soft);font:600 12px var(--sans);color:var(--muted);padding:6px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.st-table td{padding:5px 10px;text-align:right;border-bottom:1px solid var(--line2);white-space:nowrap}
+.st-table .l{text-align:left}
+.st-table tbody tr.on td,.st-table tbody tr:hover td{background:var(--blue-l)}
+.st-table tfoot td{font-weight:600;border-top:1px solid var(--line);border-bottom:0;background:var(--bg)}
+.st-table td.st-empty{text-align:left;color:var(--muted);font-family:var(--sans);white-space:normal}
+@media (max-width:760px){
+  #ws-stats .stage{order:1;flex:none;padding:8px;gap:8px;border-bottom:1px solid var(--line)}
+  #ws-stats .canvas-wrap{flex:none;height:46vh;min-height:240px}
+  #ws-stats .side{order:2;border-right:0}
+  .st-card{max-height:none}
+  .st-data,.st-grid input,.st-frow input{font-size:16px}
+  .st-grid input,.st-frow input{height:38px}
+}
+@media (max-width:380px){
+  .tabs button{font-size:11px;white-space:nowrap;letter-spacing:-.3px;padding:0 1px}
 }
