@@ -202,10 +202,11 @@ const SAMPLES = [
       const arr = Array.isArray(data) ? data : data.formulas;
       if (!Array.isArray(arr)) throw new Error('형식이 다릅니다');
       let n = 0;
-      arr.forEach(d => {
+      const cut = (v, n) => String(v ?? '').slice(0, n), time = v => { const t = +v; return t > 0 && t < 8.64e15 ? t : Date.now(); };
+      arr.slice(0, 2000).forEach(d => {
         if (!d || typeof d.tex !== 'string') return;
-        const clean = { id: String(d.id || ML.uid()), tex: d.tex, title: String(d.title || '가져온 수식'), desc: String(d.desc || ''), memo: String(d.memo || ''),
-          tags: Array.isArray(d.tags) ? d.tags.map(String) : [], created: +d.created || Date.now(), updated: +d.updated || Date.now() };
+        const clean = { id: cut(d.id, 64) || ML.uid(), tex: cut(d.tex, 5000), title: cut(d.title, 200) || '가져온 수식', desc: cut(d.desc, 2000), memo: cut(d.memo, 5000),
+          tags: Array.isArray(d.tags) ? d.tags.slice(0, 20).map(t => cut(t, 40)) : [], created: time(d.created), updated: time(d.updated) };
         const ex = lib.find(x => x.id === clean.id);
         if (ex) { if (clean.updated > ex.updated) Object.assign(ex, clean); } else lib.push(clean);
         n++;
