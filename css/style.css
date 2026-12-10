@@ -377,3 +377,34 @@ details>summary.sub-title{cursor:pointer;margin:0}
 @media (max-width:380px){
   .tabs button{font-size:11px;white-space:nowrap;letter-spacing:-.3px;padding:0 1px}
 }
+
+/* ===== 통계: 도수분포 / 확률 보기 ===== */
+#ws-stats[data-view=prob] .st-freqv,#ws-stats:not([data-view=prob]) .st-probv{display:none!important}
+.st-switch{padding:8px 10px;border-bottom:1px solid var(--line2);background:var(--bg)}
+.st-switch .seg{display:flex;width:100%}
+.st-switch .seg button{flex:1;height:30px;font-size:13px}
+.pr-kinds{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px}
+.pr-kinds button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer;font:600 13px var(--sans);color:var(--ink);text-align:left}
+.pr-kinds button span{font:400 11px var(--mono);color:var(--muted)}
+.pr-kinds button:hover{border-color:var(--blue-m)}
+.pr-kinds button[aria-pressed=true]{border-color:var(--blue);background:var(--blue-l);color:var(--blue-d)}
+.pr-ctrl{display:flex;flex-direction:column;gap:10px;padding:2px 10px 14px}
+.pr-ctrl .fld span{font-size:12px;color:var(--muted);font-weight:600}
+.pr-ctrl input:not([type=checkbox]),.pr-ctrl select{min-width:0;height:30px;border:1px solid var(--line);border-radius:4px;padding:0 8px;font:13px var(--mono);background:var(--card);color:var(--ink)}
+.pr-ctrl select{font-family:var(--sans)}
+.pr-ctrl input:focus,.pr-ctrl select:focus{border-color:var(--blue);outline:0}
+.pr-desc{margin:0;line-height:1.55}
+.pr-card{max-height:42%}
+.pr-out{padding:10px 14px 14px;overflow:auto}
+.pr-tex{overflow-x:auto;overflow-y:hidden}
+.pr-tex .katex-display{margin:4px 0;text-align:left}
+.pr-tex .katex-display>.katex{text-align:left}
+.pr-big{font:600 20px var(--mono);color:var(--blue-d);margin:4px 0;overflow-wrap:anywhere}
+.pr-kv{margin:8px 0;max-width:420px}
+.pr-kv tr{cursor:default} .pr-kv tr:hover td{background:none}
+.pr-runs{margin:6px 0 8px;max-width:520px}
+.pr-sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+@media (max-width:760px){
+  .pr-card{max-height:none}
+  .pr-ctrl input:not([type=checkbox]),.pr-ctrl select{height:38px;font-size:16px}
+}
