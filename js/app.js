@@ -1,9 +1,9 @@
-/* 앱 셸: 작업 공간 전환(#graph, #geo, #calc, #editor, #lab), 도움말, 단축키 */
+/* 앱 셸: 작업 공간 전환(#graph, #geo, #stats, #calc, #editor, #lab), 도움말, 단축키 */
 'use strict';
 (() => {
   const { $, $$ } = ML;
-  const WS = ['graph', 'geo', 'calc', 'editor', 'lab'];
-  const NAMES = { graph: '그래프', geo: '도형', calc: '계산', editor: '수식 편집', lab: '실험실' };
+  const WS = ['graph', 'geo', 'stats', 'calc', 'editor', 'lab'];
+  const NAMES = { graph: '그래프', geo: '도형', stats: '통계', calc: '계산', editor: '수식 편집', lab: '실험실' };
   const app = ML.app = { current: null };
 
   app.go = (ws, fromHash) => {
@@ -13,6 +13,7 @@
     $$('.ws').forEach(s => s.toggleAttribute('data-active', s.id === 'ws-' + ws));
     if (ws === 'lab') ML.lab.start();
     if (ws === 'geo') ML.geo.start();
+    if (ws === 'stats') ML.stats.start();
     if (!fromHash && location.hash !== '#' + ws) { try { history.replaceState(null, '', '#' + ws); } catch (e) { } }
     ML.store.set('ws', ws);
     ML.status(NAMES[ws]);
@@ -30,7 +31,7 @@
   $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') ML.closeModal(); });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { ML.closeModal(); $('#eLib').classList.remove('open'); }
-    if (e.altKey && /^[1-5]$/.test(e.key)) { e.preventDefault(); app.go(WS[+e.key - 1]); }
+    if (e.altKey && /^[1-6]$/.test(e.key)) { e.preventDefault(); app.go(WS[+e.key - 1]); }
   });
 
   $('#helpBtn').onclick = () => ML.modal('도움말', `
@@ -44,6 +45,11 @@
     <li>이미 있는 점을 누르면 그 점을 그대로 씁니다. 점을 끌면 이어진 도형도 따라 움직입니다.</li>
     <li>도형을 누르면 길이, 넓이, 둘레, 내각, 방정식이 나옵니다. 삼각형은 무게중심과 외접원/내접원 반지름도 나옵니다.</li>
     <li>Ctrl+Z 되돌리기, Delete 지우기.</li></ul>
+    <h4>통계</h4>
+    <ul><li>변량을 쉼표나 띄어쓰기로 넣으면 도수분포표, 히스토그램, 도수분포다각형이 바로 만들어집니다. 이미 정리된 표가 있으면 '도수 입력'에서 계급별 도수를 넣으세요.</li>
+    <li>첫 계급의 시작값과 계급의 크기를 바꿀 수 있고, '계급 자동으로'는 계급이 5~10개쯤 되게 정합니다. 계급은 'a 이상 b 미만'입니다.</li>
+    <li>도수분포다각형은 히스토그램 막대 윗변의 가운데를 잇고, 양 끝에 도수가 0인 계급을 하나씩 더해 가로축까지 닿게 그립니다.</li>
+    <li>세로축을 상대도수로 바꿀 수 있습니다. '표 복사'로 붙인 표는 엑셀·한글에서 칸이 나뉩니다.</li></ul>
     <h4>계산</h4>
     <ul><li>math.js 문법을 씁니다. 행렬 <code>[1,2;3,4]</code>, 단위 <code>5 km to mile</code>, 복소수 <code>2+3i</code></li>
     <li><code>derivative("x^2 sin(x)", "x")</code>, <code>simplify("…")</code>, <code>integrate("f", a, b)</code>, <code>nsolve("f", x0)</code>, <code>limit("f", a)</code>, <code>sigma("k^2", "k", 1, n)</code></li>
@@ -54,7 +60,7 @@
     <h4>저장</h4>
     <p>모든 내용은 이 브라우저에만 저장됩니다. 다른 기기로 옮길 때는 라이브러리에서 내보내기를 쓰세요.</p>
     <h4>단축키</h4>
-    <p>Alt+1~5 작업 공간 전환, Esc 창 닫기</p>`);
+    <p>Alt+1~6 작업 공간 전환, Esc 창 닫기</p>`);
 
   const start = location.hash.slice(1);
   app.go(WS.includes(start) ? start : ML.store.get('ws', 'graph'), true);
