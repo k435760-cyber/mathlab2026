@@ -325,3 +325,15 @@ details>summary.sub-title{cursor:pointer;margin:0}
   .geo-row .del{height:40px;width:36px}
   .tabs button{font-size:12px;padding:0 2px}
 }
+
+/* ===== 그래프·도형: 그리는 캔버스를 따로 떨어진 구역으로 ===== */
+#ws-graph .stage,#ws-geo .stage{background:var(--soft);padding:10px;gap:10px}
+#ws-graph .toolbar,#ws-geo .toolbar{border:0;border-radius:8px;box-shadow:0 0 0 1px var(--line);padding:6px 8px}
+#ws-graph .canvas-wrap,#ws-geo .canvas-wrap{border-radius:8px;background:var(--card);box-shadow:0 0 0 1px var(--line),0 2px 8px rgba(35,38,45,.06)}
+#ws-graph .side,#ws-geo .side{border-right:1px solid var(--line)}
+@media (max-width:760px){
+  /* 캔버스 구역은 위에 고정, 아래 목록·도구 구역만 따로 스크롤 */
+  #ws-graph[data-active],#ws-geo[data-active]{overflow:hidden}
+  #ws-graph .stage,#ws-geo .stage{height:50vh;min-height:260px;padding:8px;gap:8px;border-bottom:1px solid var(--line)}
+  #ws-graph .side,#ws-geo .side{flex:1;min-height:0;overflow:auto;border-right:0}
+}
