@@ -111,7 +111,8 @@
 
     <!-- ============ 통계 ============ -->
     <section class="ws" id="ws-stats">
-      <aside class="panel side">
+      <aside class="panel side st-freqv">
+        <div class="st-switch"><div class="seg" role="group" aria-label="통계 보기"><button type="button" data-view-btn="freq">도수분포</button><button type="button" data-view-btn="prob">확률</button></div></div>
         <div class="panel-head"><span>자료</span>
           <div class="ph-actions">
             <button class="btn sm" id="sSample" type="button">예시</button>
@@ -147,7 +148,7 @@
           <div id="sSummary" class="analysis st-sum"></div>
         </div>
       </aside>
-      <div class="stage">
+      <div class="stage st-freqv">
         <div class="toolbar">
           <label class="tb-check"><input type="checkbox" id="sHist"> 히스토그램</label>
           <label class="tb-check"><input type="checkbox" id="sPoly"> 도수분포다각형</label>
@@ -165,6 +166,18 @@
           <div class="st-card-head">도수분포표</div>
           <div class="st-table-wrap"><table id="sTable" class="st-table"></table></div>
         </div>
+      </div>
+      <!-- 확률 -->
+      <aside class="panel side st-probv">
+        <div class="st-switch"><div class="seg" role="group" aria-label="통계 보기"><button type="button" data-view-btn="freq">도수분포</button><button type="button" data-view-btn="prob">확률</button></div></div>
+        <div class="panel-head"><span>확률 계산</span></div>
+        <div class="pr-kinds" id="pKinds" role="group" aria-label="계산 종류"></div>
+        <div class="pr-ctrl" id="pCtrl"></div>
+      </aside>
+      <div class="stage st-probv">
+        <div class="toolbar"><strong id="pTitle" class="tb-title"></strong><span class="tb-sep"></span><button class="btn sm" id="pCopy" type="button">결과 복사</button><button class="btn sm" id="pPng" type="button">PNG 저장</button></div>
+        <div class="canvas-wrap"><canvas id="pCanvas"></canvas><div class="tip" id="pTip" hidden></div></div>
+        <div class="st-card pr-card"><div class="st-card-head">결과</div><div class="pr-out" id="pOut" aria-live="polite"></div></div>
       </div>
     </section>
 
@@ -286,6 +299,7 @@
 <script src="js/graph.js"></script>
 <script src="js/geo.js"></script>
 <script src="js/stats.js"></script>
+<script src="js/prob.js"></script>
 <script src="js/calc.js"></script>
 <script src="js/editor.js"></script>
 <script src="js/lab.js"></script>
